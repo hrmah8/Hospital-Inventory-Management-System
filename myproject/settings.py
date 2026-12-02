@@ -60,6 +60,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'accounts.middleware.AdminMFAMiddleware',
 ]
 
 ROOT_URLCONF = 'myproject.urls'
@@ -138,6 +139,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
 # Login handling (temporary: uses the built-in admin login until accounts has its own)
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/inventory/'
