@@ -37,11 +37,19 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
 
     'accounts',
     'inventory',
     'alerts',
     'reports',
+    
+    #Required 'allauth' apps
+    'allauth',
+    'allauth.account',
+    
+    #The MFA App
+    'allauth.mfa',
 ]
 
 MIDDLEWARE = [
@@ -52,7 +60,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
+    'accounts.middleware.AdminMFAMiddleware',
 ]
+
+SITE_ID = 1
 
 ROOT_URLCONF = 'myproject.urls'
 
@@ -131,6 +143,23 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Login handling
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "/inventory/"
+LOGIN_REDIRECT_URL = '/inventory/'
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+# Multi-Factor Authentication
+MFA_SUPPORTED_TYPES = [
+    "totp",
+    "recovery_codes",
+]
+
+MFA_TOTP_ISSUER = "Hospital Inventory Management System"
+

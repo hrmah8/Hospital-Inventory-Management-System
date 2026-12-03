@@ -36,6 +36,13 @@ class InventoryItem(models.Model):
         elif self.quantity <= self.low_stock_threshold:
             return "Low Stock"
         return "In Stock"
+    
+    class Meta: permissions = [
+        (
+            "configure_inventory_threshold",
+            "Can configure inventory low-stock thresholds",
+        ),
+    ]
 
     def __str__(self):
         return self.name
