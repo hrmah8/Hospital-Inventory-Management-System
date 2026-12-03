@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
 
-from alerts.models import StockAlert
+from alerts.models import Alert
 from .models import InventoryItem, InventoryLog
 from .queries import IN_STOCK, stock_status
 
@@ -18,7 +18,7 @@ def apply_quantity_change(*, item_id, user, change, action_type):
         raise ValidationError("Quantity change cannot be zero.")
 
     item = InventoryItem.objects.select_for_update().get(pk=item_id)
-    old_status = stock_status(item.quantity, item.threshold)
+    old_status = stock_status(item.quantity, item.low_stock_threshold)
 
     # Guarded update: only succeeds if the result stays >= 0, even if two
     # people update the same item at the same moment.
@@ -33,7 +33,7 @@ def apply_quantity_change(*, item_id, user, change, action_type):
         )
 
     item.refresh_from_db()
-    new_status = stock_status(item.quantity, item.threshold)
+    new_status = stock_status(item.quantity, item.low_stock_threshold)
 
     # Only needed if the coworker stores StockStatus as a real column
     if any(f.name == "stock_status" for f in item._meta.get_fields()):
@@ -42,16 +42,16 @@ def apply_quantity_change(*, item_id, user, change, action_type):
     InventoryLog.objects.create(
         item=item,
         user=user,
-        action_type=action_type,
+        action=action_type,
         quantity_changed=change,
     )
 
     # Alert only when the status gets worse, so repeated updates don't spam
     if new_status != old_status and new_status != IN_STOCK:
-        StockAlert.objects.create(
+        Alert.objects.create(
             item=item,
             message=f"{item.name} is {new_status.lower()} "
-                    f"({item.quantity} left, threshold {item.threshold}).",
+                    f"({item.quantity} left, threshold {item.low_stock_threshold}).",
         )
 
     return item

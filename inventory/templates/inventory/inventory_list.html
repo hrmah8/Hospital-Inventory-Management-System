@@ -51,11 +51,11 @@
     </thead>
     <tbody>
       {% for item in page_obj %}
-        <tr class="{% if item.quantity == 0 %}out{% elif item.quantity <= item.threshold %}low{% endif %}">
+        <tr class="{% if item.quantity == 0 %}out{% elif item.is_low_stock %}low{% endif %}">
           <td>{{ item.name }}</td>
           <td>{{ item.category.name }}</td>
           <td>{{ item.quantity }}</td>
-          <td>{{ item.threshold }}</td>
+          <td>{{ item.low_stock_threshold }}</td>
           <td>{{ item.location }}</td>
           <td>{{ item.stock_status }}</td>
           <td>
