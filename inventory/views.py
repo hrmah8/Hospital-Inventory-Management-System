@@ -1,60 +1,3 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
-from .models import InventoryItem
-from .forms import InventoryItemForm
-from django.contrib.auth.decorators import login_required
-
-# Create your views here.
-def inventory_list(request):
-    items = InventoryItem.objects.all().order_by('name')
-    return render(request, 'inventory/inventory_list.html', {'items': items})
-
-@login_required
-def inventory_add(request):
-    if request.method == "POST":
-        form = InventoryItemForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Inventory item added successfully.")
-            return redirect("inventory_list")
-    else:
-        form = InventoryItemForm()
-
-    return render(request, "inventory/inventory_form.html", {
-        "form": form,
-        "title": "Add Inventory Item"
-    })
-
-@login_required
-def inventory_edit(request, pk):
-    item = get_object_or_404(InventoryItem, pk=pk)
-
-    if request.method == "POST":
-        form = InventoryItemForm(request.POST, instance=item)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Inventory item updated successfully.")
-            return redirect("inventory_list")
-    else:
-        form = InventoryItemForm(instance=item)
-
-    return render(request, "inventory/inventory_form.html", {
-        "form": form,
-        "title": "Edit Inventory Item"
-    })
-
-@login_required
-def inventory_delete(request, pk):
-    item = get_object_or_404(InventoryItem, pk=pk)
-
-    if request.method == "POST":
-        item.delete()
-        messages.success(request, "Inventory item removed successfully.")
-        return redirect("inventory_list")
-
-    return render(request, "inventory/inventory_confirm_delete.html", {
-        "item": item
-    })
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -65,13 +8,38 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import InventoryFilterForm, QuantityUpdateForm
+from .alerts import get_stock_alerts
+from .forms import InventoryFilterForm, InventoryItemForm, QuantityUpdateForm
 from .models import InventoryItem
 from .services import apply_quantity_change
-from .alerts import get_stock_alerts
-from .models import Category, InventoryItem
 
+@login_required
+def dashboard(request):
+    search_query = request.GET.get("q", "").strip()
 
+    items = InventoryItem.objects.select_related("category").all()
+
+    if search_query:
+        items = items.filter(
+            Q(name__icontains=search_query)
+            | Q(category__name__icontains=search_query)
+            | Q(location__icontains=search_query)
+        )
+
+    low_stock_items = items.filter(
+        quantity__lte=F("low_stock_threshold")
+    )
+
+    context = {
+        "items": items,
+        "search_query": search_query,
+        "low_stock_count": low_stock_items.count(),
+        "total_items": items.count(),
+    }
+
+    return render(request, "inventory/dashboard.html", context)
+  
+ 
 @login_required
 def stock_alerts(request):
     alerts = get_stock_alerts()
@@ -81,7 +49,7 @@ def stock_alerts(request):
         "inventory/stock_alerts.html",
         {"alerts": alerts},
     )
-    
+
 @login_required
 def inventory_list(request):
     form = InventoryFilterForm(request.GET or None)
@@ -109,9 +77,9 @@ def inventory_list(request):
         if status == "out":
             items = items.filter(quantity=0)
         elif status == "low":
-            items = items.filter(quantity__gt=0, quantity__lte=F("threshold"))
+            items = items.filter(quantity__gt=0, quantity__lte=F("low_stock_threshold"))
         elif status == "in":
-            items = items.filter(quantity__gt=F("threshold"))
+            items = items.filter(quantity__gt=F("low_stock_threshold"))
 
         sort = data["sort"] or "name"
 
@@ -127,8 +95,54 @@ def inventory_list(request):
         "page_obj": page_obj,
         "query_string": params.urlencode(),
     })
+ 
+@login_required
+def inventory_add(request):
+    if request.method == "POST":
+        form = InventoryItemForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Inventory item added successfully.")
+            return redirect("inventory:list")
+    else:
+        form = InventoryItemForm()
 
+    return render(request, "inventory/inventory_form.html", {
+        "form": form,
+        "title": "Add Inventory Item"
+    })
+  
+@login_required
+def inventory_edit(request, pk):
+    item = get_object_or_404(InventoryItem, pk=pk)
 
+    if request.method == "POST":
+        form = InventoryItemForm(request.POST, instance=item)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Inventory item updated successfully.")
+            return redirect("inventory:list")
+    else:
+        form = InventoryItemForm(instance=item)
+
+    return render(request, "inventory/inventory_form.html", {
+        "form": form,
+        "title": "Edit Inventory Item"
+    })
+  
+@login_required
+def inventory_delete(request, pk):
+    item = get_object_or_404(InventoryItem, pk=pk)
+
+    if request.method == "POST":
+        item.delete()
+        messages.success(request, "Inventory item removed successfully.")
+        return redirect("inventory:list")
+
+    return render(request, "inventory/inventory_confirm_delete.html", {
+        "item": item
+    })
+ 
 @login_required
 @require_POST
 def update_quantity(request, pk):
@@ -159,3 +173,14 @@ def update_quantity(request, pk):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = reverse("inventory:list")
     return redirect(next_url)
+
+
+
+
+
+
+    
+
+
+
+

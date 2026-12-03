@@ -71,6 +71,7 @@ TEMPLATES = [
     },
 ]
 
+
 WSGI_APPLICATION = 'myproject.wsgi.application'
 
 
@@ -130,6 +131,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-# Login handling (temporary: uses the built-in admin login until accounts has its own)
-LOGIN_URL = '/admin/login/'
-LOGIN_REDIRECT_URL = '/inventory/'
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "/inventory/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
