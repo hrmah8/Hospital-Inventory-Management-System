@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -12,17 +13,20 @@ from .services import apply_quantity_change
 
 class InventoryFilterTests(TestCase):
     def setUp(self):
-        get_user_model().objects.create_user("tester", password="pass12345")
-        self.client.login(username="tester", password="pass12345")
+        User = get_user_model()
+        self.user = User.objects.create_superuser("apptester", "t@email.com", "password123" )
+        self.client.force_login(self.user)
+        
         supplies = Category.objects.create(name="Supplies")
         fluids = Category.objects.create(name="Fluids")
-        InventoryItem.objects.create(name="Gloves", category=supplies, quantity=3, threshold=5, location="Storage A")
-        InventoryItem.objects.create(name="Syringes", category=supplies, quantity=40, threshold=10,
+        InventoryItem.objects.create(name="Gloves", category=supplies, quantity=3, low_stock_threshold=5, location="Storage A")
+        InventoryItem.objects.create(name="Syringes", category=supplies, quantity=40, low_stock_threshold=10,
                                      location="Storage B")
-        InventoryItem.objects.create(name="IV bags", category=fluids, quantity=0, threshold=5, location="Storage A")
+        InventoryItem.objects.create(name="IV bags", category=fluids, quantity=0, low_stock_threshold=5, location="Storage A")
 
     def names(self, **params):
         response = self.client.get(reverse("inventory:list"), params)
+        print(response.status_code, response.get("Location")) #T
         return [i.name for i in response.context["page_obj"]]
 
     def test_search(self):
@@ -40,11 +44,15 @@ class InventoryFilterTests(TestCase):
 
 class QuantityUpdateTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user("tester2", password="pass12345")
-        self.client.login(username="tester2", password="pass12345")
+        self.user = get_user_model().objects.create_user("tester2", password="password123")
+        self.user.user_permissions.add(
+            Permission.objects.get(codename="change_inventoryitem")
+        )
+        self.client.force_login(self.user)
         category = Category.objects.create(name="Supplies")
+            
         self.item = InventoryItem.objects.create(
-            name="Gloves", category=category, quantity=10, threshold=5, location="Storage A"
+            name="Gloves", category=category, quantity=10, low_stock_threshold=5, location="Storage A"
         )
 
     def change(self, amount, action="Restock"):

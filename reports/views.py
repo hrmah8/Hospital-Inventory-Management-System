@@ -51,7 +51,7 @@ def low_stock_export(request):
             _csv_safe(item.name),
             _csv_safe(item.category.name),
             item.quantity,
-            item.threshold,
+            item.low_stock_threshold,
             row["shortage"],
             _csv_safe(item.location),
             row["status"],
@@ -96,7 +96,7 @@ def current_inventory_export(request):
             _csv_safe(item.name),
             _csv_safe(item.category.name),
             item.quantity,
-            item.threshold,
+            item.low_stock_threshold,
             _csv_safe(item.location),
             row["status"],
         ])

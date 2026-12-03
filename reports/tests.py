@@ -25,7 +25,7 @@ class LowStockAccuracyTests(TestCase):
         def make(name, quantity, threshold):
             return InventoryItem.objects.create(
                 name=name, category=category, quantity=quantity,
-                threshold=threshold, location="Storage A",
+                low_stock_threshold=threshold, location="Storage A",
             )
 
         self.out = make("Out", 0, 5)
@@ -51,7 +51,7 @@ class LowStockAccuracyTests(TestCase):
     def test_orm_rule_matches_python_rule_for_every_item(self):
         expected = {
             i.pk for i in InventoryItem.objects.all()
-            if stock_status(i.quantity, i.threshold) != IN_STOCK
+            if stock_status(i.quantity, i.low_stock_threshold) != IN_STOCK
         }
         actual = set(items_needing_restock().values_list("pk", flat=True))
         self.assertEqual(actual, expected)

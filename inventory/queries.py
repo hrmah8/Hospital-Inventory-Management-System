@@ -22,9 +22,9 @@ def out_of_stock_items():
 
 def low_stock_items():
     """Running low but not empty: 0 < quantity <= threshold."""
-    return InventoryItem.objects.filter(quantity__gt=0, quantity__lte=F("threshold"))
+    return InventoryItem.objects.filter(quantity__gt=0, quantity__lte=F("low_stock_threshold"))
 
 
 def items_needing_restock():
     """Low stock plus out of stock: quantity <= threshold."""
-    return InventoryItem.objects.filter(quantity__lte=F("threshold"))
+    return InventoryItem.objects.filter(quantity__lte=F("low_stock_threshold"))

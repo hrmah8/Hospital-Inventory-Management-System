@@ -17,9 +17,9 @@ class CurrentInventoryReportTests(TestCase):
         self.client.login(username="reporter1", password="pass12345")
         self.supplies = Category.objects.create(name="Supplies")
         self.fluids = Category.objects.create(name="Fluids")
-        InventoryItem.objects.create(name="Gloves", category=self.supplies, quantity=3, threshold=5, location="Storage A")
-        InventoryItem.objects.create(name="Syringes", category=self.supplies, quantity=40, threshold=10, location="Storage B")
-        self.iv_bags = InventoryItem.objects.create(name="IV bags", category=self.fluids, quantity=0, threshold=5, location="Storage A")
+        InventoryItem.objects.create(name="Gloves", category=self.supplies, quantity=3, low_stock_threshold=5, location="Storage A")
+        InventoryItem.objects.create(name="Syringes", category=self.supplies, quantity=40, low_stock_threshold=10, location="Storage B")
+        self.iv_bags = InventoryItem.objects.create(name="IV bags", category=self.fluids, quantity=0, low_stock_threshold=5, location="Storage A")
 
     def names(self, report):
         return [row["item"].name for row in report["rows"]]

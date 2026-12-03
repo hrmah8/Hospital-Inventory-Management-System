@@ -21,7 +21,7 @@ class LowStockReportTests(TestCase):
         def make(name, category, quantity, threshold, location):
             return InventoryItem.objects.create(
                 name=name, category=category, quantity=quantity,
-                threshold=threshold, location=location,
+                low_stock_threshold=threshold, location=location,
             )
 
         self.iv_bags = make("IV bags", self.fluids, 0, 5, "Storage A")      # out of stock
