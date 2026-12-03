@@ -10,14 +10,34 @@
     th { background: #f0f0f0; }
     .low { background: #fff3cd; }
     .out { background: #f8d7da; }
+    .filters { margin: 1rem 0; }
+    .filters select, .filters button { margin-right: 0.4rem; padding: 4px; }
+    .error { color: #842029; }
   </style>
 </head>
 <body>
   <h1>Low-Stock Report</h1>
-  <p><a href="{% url 'inventory:list' %}">Back to inventory</a></p>
+  <p>
+    <a href="{% url 'inventory:list' %}">Back to inventory</a> |
+    <a href="{% url 'reports:current_inventory' %}">Current Inventory Report</a>
+  </p>
+
+  <form method="get" class="filters">
+    {{ form.category }}
+    {{ form.location }}
+    {{ form.status }}
+    <button type="submit">Apply</button>
+    <a href="{% url 'reports:low_stock' %}">Reset</a> |
+    <a href="{% url 'reports:low_stock_export' %}?{{ request.GET.urlencode }}">Download CSV</a>
+  </form>
+
+  {% if form.errors %}
+    <p class="error">Some filters were not valid and were ignored.</p>
+  {% endif %}
 
   <p>
-    {{ summary.low_stock }} low stock,
+    {{ rows|length }} item{{ rows|length|pluralize }} shown.
+    Overall: {{ summary.low_stock }} low stock,
     {{ summary.out_of_stock }} out of stock,
     {{ summary.total_items }} items tracked
   </p>

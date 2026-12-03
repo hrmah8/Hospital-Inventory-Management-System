@@ -1,12 +1,10 @@
-from django.contrib.auth.models import User
 from django.db import models
 from django.conf import settings
 
-# Create your models here.
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
-
+    
     class Meta:
         verbose_name_plural = "Categories"
 
@@ -14,20 +12,28 @@ class Category(models.Model):
         return self.name
 
 class InventoryItem(models.Model):
-    name = models.CharField(max_length=255)
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="items")
-    quantity = models.IntegerField(default=0)
-    threshold = models.IntegerField(default=5)
-    location = models.CharField(max_length=255, blank=True)
+    name = models.CharField(max_length=150)
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="items",
+    )
+    quantity = models.PositiveIntegerField(default=0)
+    low_stock_threshold = models.PositiveIntegerField(default=5)
+    location = models.CharField(max_length=150, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        return self.name
-
+    @property
+    def is_low_stock(self):
+        return self.quantity <= self.low_stock_threshold
+      
     @property
     def stock_status(self):
         if self.quantity == 0:
             return "Out of Stock"
-        elif self.quantity <= self.threshold:
+        elif self.quantity <= self.low_stock_threshold:
             return "Low Stock"
         return "In Stock"
     
@@ -38,6 +44,9 @@ class InventoryItem(models.Model):
         ),
     ]
 
+    def __str__(self):
+        return self.name
+      
 class InventoryLog(models.Model):
     ACTION_CHOICES = [
         ('add', 'Add'),
@@ -54,4 +63,4 @@ class InventoryLog(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.timestamp}: {self.user} {self.action} {self.quantity_changed} {self.item}"
+        return f"{self.timestamp}: {self.user} {self.action} {self.quantity_changed} {self.item}"      

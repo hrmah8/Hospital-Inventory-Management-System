@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
 
     'accounts',
     'inventory',
@@ -63,6 +64,8 @@ MIDDLEWARE = [
     'accounts.middleware.AdminMFAMiddleware',
 ]
 
+SITE_ID = 1
+
 ROOT_URLCONF = 'myproject.urls'
 
 TEMPLATES = [
@@ -79,6 +82,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 WSGI_APPLICATION = 'myproject.wsgi.application'
 
@@ -140,9 +144,11 @@ MAILERS = {
     },
 }
 
-# Login handling (temporary: uses the built-in admin login until accounts has its own)
-LOGIN_URL = '/accounts/login/'
+# Login handling
+LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = '/inventory/'
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
@@ -156,3 +162,4 @@ MFA_SUPPORTED_TYPES = [
 ]
 
 MFA_TOTP_ISSUER = "Hospital Inventory Management System"
+
