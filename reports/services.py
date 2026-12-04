@@ -39,13 +39,13 @@ def low_stock_report(category=None, location="", status=""):
 
     items = (
         items.select_related("category")
-        .annotate(shortage=F("threshold") - F("quantity"))
+        .annotate(shortage=F("low_stock_threshold") - F("quantity"))
         .order_by("-shortage", "name")
     )
     return [
         {
             "item": item,
-            "status": stock_status(item.quantity, item.threshold),
+            "status": stock_status(item.quantity, item.low_stock_threshold),
             "shortage": item.shortage,
         }
         for item in items
@@ -61,7 +61,7 @@ def current_inventory_report(category=None, location=""):
         items = items.filter(location=location)
 
     rows = [
-        {"item": item, "status": stock_status(item.quantity, item.threshold)}
+        {"item": item, "status": stock_status(item.quantity, item.low_stock_threshold)}
         for item in items.select_related("category").order_by("category__name", "name")
     ]
 

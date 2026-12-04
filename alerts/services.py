@@ -15,14 +15,14 @@ def sync_low_stock_alerts():
     """
     created = 0
     for item in items_needing_restock():
-        status = stock_status(item.quantity, item.threshold)
+        status = stock_status(item.quantity, item.low_stock_threshold)
         if Alert.objects.filter(item=item, alert_type=status).exists():
             continue
         Alert.objects.create(
             item=item,
             alert_type=status,
             message=f"{item.name} is {status.lower()} "
-                    f"({item.quantity} left, threshold {item.threshold}).",
+                    f"({item.quantity} left, threshold {item.low_stock_threshold}).",
         )
         created += 1
     return created
