@@ -49,7 +49,7 @@
     <tbody>
       {% for c in by_category %}
         <tr>
-          <td>{{ c.category__name }}</td>
+          <td>{{ c.category__name|default:"Uncategorized" }}</td>
           <td>{{ c.item_count }}</td>
           <td>{{ c.total_units }}</td>
         </tr>
@@ -71,9 +71,9 @@
       {% for row in rows %}
         <tr class="{% if row.item.quantity == 0 %}out{% elif row.status == 'Low Stock' %}low{% endif %}">
           <td>{{ row.item.name }}</td>
-          <td>{{ row.item.category.name }}</td>
+          <td>{{ row.item.category.name|default:"Uncategorized" }}</td>
           <td>{{ row.item.quantity }}</td>
-          <td>{{ row.item.threshold }}</td>
+          <td>{{ row.item.low_stock_threshold }}</td>
           <td>{{ row.item.location }}</td>
           <td>{{ row.status }}</td>
         </tr>

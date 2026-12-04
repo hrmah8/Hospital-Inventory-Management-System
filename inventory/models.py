@@ -26,6 +26,10 @@ class InventoryItem(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
+    def is_out_of_stock(self):
+        return self.quantity == 0
+    
+    @property
     def is_low_stock(self):
         return self.quantity <= self.low_stock_threshold
       

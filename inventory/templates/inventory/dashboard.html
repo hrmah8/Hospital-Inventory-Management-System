@@ -85,6 +85,11 @@
         }
 
         .low {
+            color: #b54708;
+            font-weight: bold;
+        }
+
+        .out {
             color: #b42318;
             font-weight: bold;
         }
@@ -125,8 +130,13 @@
         </div>
 
         <div class="stat">
-            <p>Low-Stock Items</p>
+            <p>Low Stock</p>
             <div class="number">{{ low_stock_count }}</div>
+        </div>
+
+        <div class="stat">
+            <p>Out of Stock</p>
+            <div class="number">{{ out_of_stock_count }}</div>
         </div>
     </section>
 
@@ -163,13 +173,13 @@
                     {% for item in items %}
                     <tr>
                         <td>{{ item.name }}</td>
-                        <!-- 1. FIXED: Added '.name' to accurately fetch the text category name from the backend model -->
                         <td>{{ item.category.name|default:"Uncategorized" }}</td>
                         <td>{{ item.quantity }}</td>
                         <td>{{ item.location|default:"Not specified" }}</td>
                         <td>
-                            <!-- 2. FIXED: Comparing quantity to the backend low_stock_threshold value dynamically -->
-                            {% if item.quantity <= item.low_stock_threshold %}
+                            {% if item.is_out_of_stock %}
+                                <span class="out">Out of Stock</span>
+                            {% elif item.is_low_stock %}
                                 <span class="low">Low Stock</span>
                             {% else %}
                                 <span class="normal">In Stock</span>
