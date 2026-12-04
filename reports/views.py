@@ -49,7 +49,7 @@ def low_stock_export(request):
         item = row["item"]
         writer.writerow([
             _csv_safe(item.name),
-            _csv_safe(item.category.name),
+            _csv_safe(item.category.name if item.category else "Uncategorized"),
             item.quantity,
             item.low_stock_threshold,
             row["shortage"],
@@ -94,7 +94,7 @@ def current_inventory_export(request):
         item = row["item"]
         writer.writerow([
             _csv_safe(item.name),
-            _csv_safe(item.category.name),
+            _csv_safe(item.category.name if item.category else "Uncategorized"),
             item.quantity,
             item.low_stock_threshold,
             _csv_safe(item.location),

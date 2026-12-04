@@ -74,14 +74,18 @@ def dashboard(request):
             | Q(location__icontains=search_query)
         )
 
-    low_stock_items = items.filter(
-        quantity__lte=F("low_stock_threshold")
-    )
+    low_stock_count = items.filter(
+        quantity__gt=0,
+        quantity__lte=F("low_stock_threshold"),
+    ).count()
+    
+    out_of_stock_count = items.filter(quantity=0).count()
 
     context = {
         "items": items,
         "search_query": search_query,
-        "low_stock_count": low_stock_items.count(),
+        "low_stock_count": low_stock_count,
+        "out_of_stock_count": out_of_stock_count,
         "total_items": items.count(),
     }
 
