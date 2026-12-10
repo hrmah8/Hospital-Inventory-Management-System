@@ -148,6 +148,8 @@ MAILERS = {
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = '/inventory/'
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+ACCOUNT_LOGIN_METHODS = {"username"}
+ACCOUNT_EMAIL_VERIFICATION = "none"
 
 
 AUTHENTICATION_BACKENDS = [
