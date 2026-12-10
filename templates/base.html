@@ -1,21 +1,39 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Hospital Inventory{% endblock %}</title>
-    <!-- Bootstrap 5 CSS CDN for clean styles -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css'%}">
 </head>
-<body class="bg-light">
-
-    <!-- This placeholder dynamically loads content from other pages -->
-    <div class="container mt-5">
-        {% block content %}
-        {% endblock %}
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://jsdelivr.net"></script>
+<body>
+    <nav class="topbar">
+        <a class="brand" href="{% url 'inventory:dashboard' %}">
+            <img src="{% static 'img/logo.png' %}" alt="" width="40" height="40">
+            <span>Hospital Inventory</span>
+        </a>
+        {% if user.is_authenticated %}
+        <div class="links">
+            <a href="{% url 'inventory:dashboard' %}">Dashboard</a>
+            <a href="{% url 'inventory:list' %}">Inventory</a>
+            <a href="{% url 'inventory:stock_alerts' %}">Alerts</a>
+            <a href="{% url 'reports:low_stock' %}">Low-Stock Report</a>
+            <a href="{% url 'reports:current_inventory' %}">Current Report</a>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">Sign Out</button>
+            </form>
+        </div>
+        {% endif %}
+    </nav>
+    <main class="page {% block page_class %}{% endblock %}">
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
 </body>
 </html>
